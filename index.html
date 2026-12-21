@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Jambox</title>
 <meta name="claude:search" content="Jambox is a music card collecting game. Open genre boxes and collect artists as Base or Epic cards, merge songs in quests, and customize a profile with banner, bio and showcase. Dark design with green accents, similar to a music collecting app.">
+<meta name="theme-color" content="#150c26">
 <meta name="description" content="Jambox - a music card collecting game">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8E%B5%3C/text%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -245,8 +246,22 @@ button{transition:transform .1s}button:active{transform:scale(.97)}
 .navav{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;font-size:14px;font-weight:900;font-style:normal;vertical-align:middle;overflow:hidden}
 nav button.on .navav{box-shadow:0 0 0 2px var(--g)}
 .top{gap:6px}.top .pill{padding:6px 10px;font-size:14px}.logo{font-size:20px}
+/* ---- dark glassy purple theme ---- */
+:root{--bg:#150c26;--card:rgba(255,255,255,.07)}
+body{background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%) fixed}
+.sheet.fs{background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%)}
+.logo b{color:#a855f7}
+.pill,.sec,.q,.qrow,.chip,.btn.s,.qdrop,nav{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pill{border:1px solid rgba(255,255,255,.1)}
+.sec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.q,.qrow{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.qrow.on{background:rgba(30,215,96,.14)}
+nav{background:rgba(18,9,34,.72);border-top:1px solid rgba(255,255,255,.08)}
+.qdrop{background:rgba(255,255,255,.04)}.qslot{background:rgba(255,255,255,.05)}
+input,textarea,.qsearch input{background:rgba(255,255,255,.07)}
+.btn.s,.chip{background:rgba(255,255,255,.08)}.chip.on{background:var(--g)}
 </style></head><body>
-<div id="gate" style="position:fixed;inset:0;z-index:99999;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#1ed760">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
+<div id="gate" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#a855f7">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
 <script>(function(){var H="5036004942715332";function h(str){var seed=0,h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(var i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)}
 function ok(){var g=document.getElementById("gate");if(g)g.remove()}
 try{if(localStorage.getItem("jb_ok")===H&&localStorage.getItem("jb_user")){ok();return}}catch(e){}
