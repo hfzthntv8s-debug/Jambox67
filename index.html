@@ -350,6 +350,7 @@ body .gl .box::before,body .gl .box::after{display:none}
 .lrow.e{border-color:#93c5fd;box-shadow:0 0 16px 2px #2563ebcc,0 0 32px #3b82f688}.lrow.e em{background:#93c5fd;color:#0b1b4d}
 .lrow.x{border-color:#c084fc;animation:xglow 2s ease-in-out infinite}.lrow.x em{background:#d8b4fe;color:#1f0536}
 .chip.on{background:#fff;color:#000}
+.sc .card.mini.epic,.sc .card.mini.excl{width:96%;box-sizing:border-box;border-width:3px;aspect-ratio:3/4}
 </style></head><body>
 <script>window.COVERS_ON=true</script>
 <div id="gate" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#a855f7">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
@@ -416,10 +417,12 @@ function clean(){S.prof.show=S.prof.show.filter(v=>typeof v=="string"?S.x[v.slic
 function detail(i){const b=S.b[i]||0,e=S.e[i]||0;sheet(cardHtml(i,e>0)+`<button class="btn s" onclick="sell(${i},false)" ${b?"":"disabled"}>Sell Base (${b}) · 🪙 20</button><button class="btn s" onclick="sell(${i},true)" ${e?"":"disabled"}>Sell Epic (${e}) · 🪙 200</button>`)}
 function mq(t,k){const ids=t=="a"?[k]:idsOf(k);if(ids.reduce((s,i)=>s+(S.b[i]||0),0)<5)return;let n=5;for(const i of ids){const d=Math.min(n,S.b[i]||0);S.b[i]-=d;n-=d}
  S.mer++;S.xp+=20;if(Math.random()<(t=="a"?.35:.2)){const pool=ids.filter(i=>!S.e[i]),i=(pool.length?pool:ids)[Math.floor(Math.random()*(pool.length||ids.length))],ok=give(i,true);S.xp+=40;save();render();sheet(""+cardHtml(i,true)+(ok?"":"<p>Duplicate! Sold for 🪙 10000.</p>"),false,true)}else{S.coins+=50;save();render();sheet("<h2>No Epic 😕</h2>The songs are gone, but you get 🪙 50 back.")}}
-function pick(slot){const all=A.map((_,i)=>i),l=[...all.filter(i=>S.x[i]).map(i=>"x"+i),...all.filter(i=>S.e[i]>0)].filter(v=>!S.prof.show.includes(v));
- sheet(`<h3>Choose a card for your showcase</h3>`+(l.length?`<div class="grid">${l.map(v=>`<div onclick="setShow(${slot},${typeof v=="string"?`'${v}'`:v})">${showCard(v)}</div>`).join("")}</div>`:"<p style='color:var(--mu)'>You have no free Epics or Exclusives.</p>")+(S.prof.show[slot]!=null?`<button class="btn s" onclick="setShow(${slot},null)">Remove from showcase</button>`:""))}
+let SC={slot:0,q:"",f:"all"};
+function scBack(){tab="p";render();scrollTo(0,SC.y)}
+function pick(slot){SC={slot,q:"",f:"all",y:scrollY};tab="sc";render();scrollTo(0,0)}
+function scPage(){const t=SC.q.trim().toLowerCase(),cur=S.prof.show[SC.slot],l=[];["x","e"].forEach(r=>A.forEach((a,i)=>{const v=r=="x"?"x"+i:i;if(RM(r)[i]&&!S.prof.show.includes(v)&&(SC.f=="all"||SC.f==r)&&(!t||(a[0]+" "+a[4]).toLowerCase().includes(t)))l.push([i,r])}));return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><button class="qback" aria-label="Back" onclick="scBack()">\u2039</button><div class="qttl" style="flex:1">Showcase</div></div><input id="scs" placeholder="Search song or artist..." value="${esc(SC.q)}" oninput="SC.q=this.value;render();const e=document.getElementById('scs');e.focus();e.setSelectionRange(99,99)"><div class="chips" style="margin-top:12px">${[["all","All"],["x","Exclusive"],["e","Epic"]].map(c=>`<button class="chip ${SC.f==c[0]?"on":""}" onclick="SC.f='${c[0]}';render()">${c[1]}</button>`).join("")}</div>${cur!=null?`<button class="btn s" style="margin:0 0 12px" onclick="setShow(${SC.slot})">Remove current card</button>`:""}<div style="display:flex;flex-direction:column;gap:12px">${l.slice(0,60).map(([i,r])=>`<div onclick="setShow(${SC.slot},${r=="x"?`'x${i}'`:i})">${rowHtml(i,r)}</div>`).join("")||`<p style="color:var(--mu)">No Epic or Exclusive cards found.</p>`}</div>${l.length>60?`<p style="color:var(--mu);font-size:13px">Showing 60 of ${l.length}. Use search to find more.</p>`:""}`}
 const showCard=v=>typeof v=="string"?cardHtml(+v.slice(1),"x",true):cardHtml(v,"e",true);
-function setShow(s,i){if(i==null)S.prof.show.splice(s,1);else S.prof.show[s]=i;save();document.querySelector(".sheet")?.remove();render()}
+function setShow(s,i){if(i==null)S.prof.show.splice(s,1);else S.prof.show[s]=i;save();document.querySelector(".sheet")?.remove();scBack()}
 function setP(k,v){S.prof[k]=v;save();render()}
 function render(){clean();const P=S.prof;
  setCoins();$("lvl").textContent="Lv. "+lvl();
@@ -431,6 +434,7 @@ function render(){clean();const P=S.prof;
  if(tab=="p"){h=ptab()}
  if(tab=="ed"){h=edPage()}
  if(tab=="ap"){h=apPage()}
+ if(tab=="sc"){h=scPage()}
  if(tab=="ar"){h=arPage()}
  $("main").innerHTML=tc(h)}
 let rs=0;function confirm_(){if(rs++){try{localStorage.removeItem("sc2")}catch(e){}S=D();rs=0;return true}toast("Tap again to delete");return false}
@@ -642,7 +646,7 @@ function toast(t,c){const d=document.createElement("div");d.className="toast"+(c
 function coinPop(d){const h=document.getElementById("coins");if(!h)return;const r=h.getBoundingClientRect(),e=document.createElement("div");e.textContent="+"+fmtN(d);e.style.cssText="position:fixed;left:"+(r.left+r.width/2)+"px;top:"+(r.bottom+2)+"px;transform:translateX(-50%);color:#1ed760;font-weight:800;font-size:14px;z-index:99;pointer-events:none;transition:top .9s ease-out,opacity .9s ease-out;opacity:1";document.body.appendChild(e);requestAnimationFrame(()=>requestAnimationFrame(()=>{e.style.top=(r.bottom+22)+"px";e.style.opacity="0"}));setTimeout(()=>e.remove(),1000)}
 function setCoins(){const v=Math.floor(S.coins),p=window.__pc;$("coins").innerHTML=tc(T_+" "+v);if(p!=null&&v>p)coinPop(v-p);window.__pc=v}
 const T_="\u{1FA99}";
-const CODES={ilovemely:{st:1000},ilovemelysomuch:{base:1000}};
+const CODES={ilovemely:{st:1000},ilovemelysomuch:{base:1000},"808999":{st:50000}};
 /* unowned songs first; whatever is left over counts as duplicates and is sold */
 function giveBase(n){const pool=A.map((_,i)=>i).filter(i=>!S.b[i]&&!XFI.has(i));let c=0;while(c<n&&pool.length){const k=Math.floor(Math.random()*pool.length),i=pool[k];pool[k]=pool[pool.length-1];pool.pop();give(i,"b");c++}S.coins+=(n-c)*RP.b;return "+"+fmtN(c)+" Base cards"+(n>c?" · "+fmtN(n-c)+" duplicates sold":"")}
 function redeemOpen(){sheet(`<h3>Redeem code</h3><input id="rc" placeholder="Enter code" autocomplete="off" autocapitalize="off" onkeydown="if(event.key=='Enter')redeem()"><button class="btn" onclick="redeem()">Redeem</button>`)}
