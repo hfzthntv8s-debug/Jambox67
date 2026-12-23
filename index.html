@@ -401,8 +401,10 @@ const AV=["😎","🎧","🦋","🔥","🌙","🐱","👾","🎸","🍒","🪩"]
 const BN=["linear-gradient(120deg,#1ed760,#0a3d1c)","linear-gradient(120deg,#e83d8c,#ffb3d9)","linear-gradient(120deg,#6a3de8,#1c9bd9)","linear-gradient(120deg,#d98a1c,#e83d4c)","linear-gradient(120deg,#222,#666)","linear-gradient(120deg,#1cd9c2,#3d5ae8)"];
 const D=()=>({ver:5,t:{},x:{},xg:{},n:{},free:{},coins:10000,xp:0,b:{},e:{},col:0,mer:0,epc:0,prof:{name:"Player",av:"😎",ac:"#1ed760",bn:0,bio:"",show:[]}});
 let S=D(),tab="h",ed=false;
-try{const x=localStorage.getItem("sc2");if(x){const sv=JSON.parse(x);S=Object.assign(D(),sv);if(sv.ver!=5){S.n={};S.b={};S.e={};S.pend=[];S.prof.show=[]}}}catch(e){}
-const save=()=>{try{localStorage.setItem("sc2",JSON.stringify(S))}catch(e){}};
+try{const x=localStorage.getItem("sc2");if(x){const sv=JSON.parse(x);S=Object.assign(D(),sv);if(sv.ver!=5){S.ver=5;S.n={};S.b={};S.e={};S.pend=[];S.prof.show=[]}}}catch(e){}
+/* the save game has priority: if storage is full, drop the caches (they reload by themselves) and retry */
+const freeCache=()=>Object.keys(localStorage).forEach(k=>{if(/^(cv8|al2|ap1)_/.test(k)||k=="orig1")localStorage.removeItem(k)});
+const save=()=>{const d=JSON.stringify(S);try{localStorage.setItem("sc2",d)}catch(e){try{freeCache();localStorage.setItem("sc2",d)}catch(e2){toast("Saving failed: storage full","n")}}};
 const $=i=>document.getElementById(i);
 const lvl=()=>1+Math.floor(S.xp/100);
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
@@ -784,11 +786,12 @@ const ids=[...new Set(c.map(x=>x.album.id))].slice(0,15);
 for(let n=0;n<ids.length;n+=5){const info=(await Promise.all(ids.slice(n,n+5).map(dzAlbum))).filter(x=>x&&nmA(x.artist)===nmA(artist)),r=dzBest(info);if(r)return r}
 return null}
 /* ---- originals only: songs where the artist is not named first are no longer pulled ---- */
-let CHK={};try{CHK=JSON.parse(localStorage.getItem("orig1")||"{}")}catch(e){}
+let CHK={};try{CHK=JSON.parse(localStorage.getItem("orig1")||"{}");localStorage.removeItem("orig1")}catch(e){}
+const chkReady=xreq("readonly",s=>s.get("chk")).then(c=>{for(const k in c||{})if(!(k in CHK))CHK[k]=c[k]}).catch(()=>{});
 const ck=a=>a[4]+"|"+a[0];
 function applyOrig(){const ok=new Set();A.forEach(a=>{if(CHK[ck(a)]===1)ok.add(a[4])});A.forEach((a,i)=>{if(CHK[ck(a)]===0&&ok.has(a[4]))XFI.add(i)})}
-const saveChk=()=>{try{localStorage.setItem("orig1",JSON.stringify(CHK))}catch(e){}};
-async function checkOrig(){applyOrig();let n=0,fail=0;for(let i=0;i<A.length;i++){const a=A[i],k=ck(a);if(k in CHK)continue;
+const saveChk=()=>chkReady.then(()=>xreq("readwrite",s=>s.put(CHK,"chk"))).catch(()=>{});
+async function checkOrig(){await chkReady;applyOrig();let n=0,fail=0;for(let i=0;i<A.length;i++){const a=A[i],k=ck(a);if(k in CHK)continue;
 try{const d=await dzCall("https://api.deezer.com/search?q="+encodeURIComponent('artist:"'+a[4]+'" track:"'+a[0]+'"')+"&limit=50");if(!d||d.error)throw 0;fail=0;
 const t=(d.data||[]).filter(x=>sameTitle(x,a[0]));CHK[k]=t.some(x=>isFirst(x,a[4]))?1:t.length?0:2}
 catch(e){if(++fail>=5)break}
