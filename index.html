@@ -325,6 +325,9 @@ input,textarea,.qsearch input{background:rgba(255,255,255,.07)}
 /* card badges/stars stay inside their card layer, never above the nav bar */
 .card{isolation:isolate}
 nav{background:#120922;-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button{color:var(--mu)}
+nav button.on{color:#fff}
+nav button.on .navav{box-shadow:0 0 0 2px #fff}
 /* ---- shiny + base: gleich gross, unten kuerzer ---- */
 .card.beta,.card.base{aspect-ratio:4/5}
 .sheet.fs .card.beta,.sheet.fs .card.base{height:calc(min(64vh,540px)*.94);margin-bottom:calc(min(64vh,540px)*.06)}
@@ -333,6 +336,9 @@ nav{background:#120922;-webkit-backdrop-filter:none;backdrop-filter:none}
 .qback::before{content:"";width:11px;height:11px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translateX(2px) rotate(45deg)}
 .sc .card.mini .rb,.sc .card.mini .num{top:4px;height:15px;box-sizing:border-box;padding-top:0;padding-bottom:0;display:flex;align-items:center;line-height:1}
 .sc .card.mini .rb.e{padding-left:6px;padding-right:6px;letter-spacing:.5px}
+/* ---- Genre-Boxen im Glas-Look (Unterwasser) ---- */
+body .gl .box,body .gl .box.free{border:1px solid #fff5;background:linear-gradient(145deg,#fff3,#fff1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 -4px 0 var(--c)}
+body .gl .box::before,body .gl .box::after{display:none}
 </style></head><body>
 <script>window.COVERS_ON=true</script>
 <div id="gate" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#a855f7">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
@@ -407,7 +413,7 @@ function setShow(s,i){if(i==null)S.prof.show.splice(s,1);else S.prof.show[s]=i;s
 function setP(k,v){S.prof[k]=v;save();render()}
 function render(){clean();const P=S.prof;
  setCoins();$("lvl").textContent="Lv. "+lvl();
- $("nav").innerHTML=[["h","🏠","Home"],["s","🗂️","Collection"],["q","🎯","Quests"],["p",navAv(),"Profile"]].map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join("");
+ $("nav").innerHTML=[["h","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:middle'><path d='M3.5 10.5L12 3.5l8.5 7V21h-17zM9 21v-5a3 3 0 0 1 6 0v5'/></svg>","Home"],["s","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' style='vertical-align:middle'><circle cx='12' cy='12' r='9.5'/><circle cx='12' cy='12' r='2.5'/><path d='M5.5 11a6.5 6.5 0 0 1 5.5-5.5M18.5 13a6.5 6.5 0 0 1-5.5 5.5'/></svg>","Collection"],["q","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:middle'><rect x='4' y='4' width='16' height='17' rx='2'/><path d='M9 2.5h6v3H9zM8 11l1.5 1.5L12 10M8 16.5L9.5 18l2.5-2.5M14.5 11.5H16M14.5 17H16'/></svg>","Quests"],["p",navAv(),"Profile"]].map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join("");
  let h="";
  if(tab=="h"){h=`<div class="sec"><div class="sh">Genre Boxes</div><div class="gl">${G.map(g=>`<button class="box ${fr(g)?"":"free"}" style="--c:${GC[g]}" onclick="openBox('${g}')">${g}<small>${lb(g)}</small></button>`).join("")}${["1990s","2000s","2010s","2020s"].map(y=>`<button class="box" style="--c:#6b7280;opacity:.65" onclick="toast('Locked','n')">${y}<small>🔒</small></button>`).join("")}</div><button class="bundle" onclick="buyBundle()"><div><div class="bt">Bundle</div><div class="bs">1 song each from the Pop, Hip Hop, Indie and R&amp;B box</div></div><small>🪙 175</small></button><button class="bundle ebox" onclick="buyEbox()"><div><div class="bt">eBox</div><div class="bs">1 guaranteed random Epic · every 6 hours</div></div><small>${ebLabel()}</small></button></div><p style="color:var(--mu)">Every box is free once every 5 minutes. Epic odds are 1/1000, Shiny 1/200, Exclusive 1/5000.</p>`}
  if(tab=="s"){const ids=A.map((_,i)=>i).filter(i=>(S.b[i]||0)+(S.e[i]||0)+(S.t[i]||0)>0);h=collBar()+(ids.length?`<div class="grid">${collItems(ids)}</div>`:`<p style="color:var(--mu)">Nothing collected yet. Open a box in the Home tab.</p>`)}
