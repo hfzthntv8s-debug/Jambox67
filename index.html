@@ -322,6 +322,9 @@ input,textarea,.qsearch input{background:rgba(255,255,255,.07)}
 .mini .sp.s2,.mini .sp.s4{animation:blink 1.8s ease-in-out infinite}
 .mini .rb.s::after{display:none}
 .card.excl::after,.drops::after{display:none}
+/* card badges/stars stay inside their card layer, never above the nav bar */
+.card{isolation:isolate}
+nav{background:#120922;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style></head><body>
 <script>window.COVERS_ON=true</script>
 <div id="gate" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#a855f7">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
