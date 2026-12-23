@@ -675,7 +675,17 @@ const albums=(await xAll("https://api.deezer.com/artist/"+m.id+"/albums?limit=10
 const lists=await Promise.all(albums.map(a=>xAll("https://api.deezer.com/album/"+a.id+"/tracks?limit=100")));
 for(const[j,l]of lists.entries())for(const x of l){const t=x.title||"";if(!t||!x.artist||x.artist.id!==m.id||xbad.test(xExtra(t)))continue;const y=parseInt(albums[j].release_date),k=yk(ar,t);if(y&&!(YR[k]<=y))YR[k]=y;if(xpush(ar,t)){XT.list.push([ar,t]);CHK[ar+"|"+t]=1}}
 return true}
+/* fast first pass: up to 100 top songs per artist (2 requests), so there is something to pull right away */
+async function xTop(ar){const s=await dzCall("https://api.deezer.com/search/artist?q="+encodeURIComponent(ar)+"&limit=25");if(!s||s.error)throw "rl";
+const m=(s.data||[]).filter(x=>nmA(x.name)===nmA(ar)).sort((a,b)=>(b.nb_fan||0)-(a.nb_fan||0))[0];if(!m)return;
+const d=await dzCall("https://api.deezer.com/artist/"+m.id+"/top?limit=100");if(!d||d.error)throw "rl";
+for(const x of d.data||[]){const t=x.title||"";if(!t||!x.artist||x.artist.id!==m.id||xbad.test(xExtra(t)))continue;if(xpush(ar,t)){XT.list.push([ar,t]);CHK[ar+"|"+t]=1}}}
+async function xQuick(arts){const todo=arts.filter(a=>!XT.done[a]&&!XT.done["q:"+a]);let p=0,fail=0;
+const keep=async()=>{saveChk();try{await xreq("readwrite",s=>s.put(XT.list,"list"));await xreq("readwrite",s=>s.put(XT.done,"done3"))}catch(e){}};
+await Promise.all([0,1,2,3].map(async()=>{while(p<todo.length&&fail<5){const ar=todo[p++];try{await xTop(ar);XT.done["q:"+ar]=1;fail=0}catch(e){fail++;await xsleep(3000)}if(p%8==0)await keep()}}));
+if(todo.length)await keep()}
 async function xImport(){if(XT.run)return;XT.run=true;XT.msg="";const PRI=["sombr","Ufo361","Zackavelli","Ramzey","Juju","Madison Beer","Molly Santana","OG Keemo","Snow Strippers"],arts=[...PRI,...[...new Set(A.map(a=>a[4]))].filter(a=>!PRI.includes(a))];XT.total=arts.length;XT.n=arts.filter(a=>XT.done[a]).length;let fail=0;
+await xQuick(arts);
 for(let q=0;q<arts.length;q++){const ar=arts[q];if(XT.done[ar])continue;xstat();
 try{const found=await xArtist(ar);fail=0;XT.done[ar]=found?1:2;XT.n++;saveChk();try{await xreq("readwrite",s=>s.put(XT.list,"list"));await xreq("readwrite",s=>s.put(XT.done,"done3"));await xreq("readwrite",s=>s.put(YR,"years"))}catch(e){}}
 catch(e){if(++fail>=5){XT.msg="offline";break}await xsleep(e==="rl"?30000:3000);q--}}
@@ -735,17 +745,18 @@ render();if((S.pend||[]).length)showPend();
 
 const cvN=s=>s.toLowerCase().replace(/[\(\[].*?[\)\]]/g,"").split(" - ")[0].replace(/[^\p{L}\p{N}]/gu,"");
 const cvDlx=/deluxe|expanded|\bedition\b|remaster|anniversary|bonus|collector|platinum|\btour\b|\blive\b|\bversion\b|reissue|extended|\bspecial\b|\bsuper\b/i,cvComp=/greatest|best of|\bhits\b|now that'?s|compilation|essential|collection|anthology|karaoke|tribute/i;
-try{Object.keys(localStorage).forEach(k=>{if(/^cv[2-6]_/.test(k))localStorage.removeItem(k)})}catch(e){}
+try{Object.keys(localStorage).forEach(k=>{if(/^(cv[2-7]|al1)_/.test(k))localStorage.removeItem(k)})}catch(e){}
 /* ---- Deezer covers: ALBUM cover first, single/EP only if the song has no album. Never playlists. ---- */
 function dz(url){return new Promise((res,rej)=>{const cb="dz"+Math.floor(Math.random()*1e9),sc=document.createElement("script");let to;const done=()=>{clearTimeout(to);delete window[cb];sc.remove()};window[cb]=d=>{done();res(d)};sc.onerror=()=>{done();rej("err")};to=setTimeout(()=>{done();rej("timeout")},12000);sc.src=url+(url.includes("?")?"&":"?")+"output=jsonp&callback="+cb;document.head.appendChild(sc)})}
 const dzQ=[];let dzW=0,dzNext=0;
 function dzCall(u){return new Promise((res,rej)=>{dzQ.push({u,res,rej});dzRun()})}
 function dzRun(){while(dzW<8&&dzQ.length){dzW++;(async()=>{while(dzQ.length){const t=dzQ.pop(),now=Date.now(),w=Math.max(0,dzNext-now);dzNext=Math.max(now,dzNext)+110;if(w)await new Promise(r=>setTimeout(r,w));try{let d=await dz(t.u);if(d&&d.error){await new Promise(r=>setTimeout(r,3500));d=await dz(t.u)}t.res(d)}catch(e){t.rej(e)}}dzW--})()}}
 const alMem={};
-function dzAlbum(id){if(alMem[id])return alMem[id];let c=null;try{c=JSON.parse(localStorage.getItem("al1_"+id)||"null")}catch(e){}if(c)return alMem[id]=Promise.resolve(c);return alMem[id]=dzCall("https://api.deezer.com/album/"+id).then(a=>{if(!a||a.error)return null;const o={record_type:a.record_type,title:a.title,release_date:a.release_date,cover_big:a.cover_big,cover_xl:a.cover_xl,cover_medium:a.cover_medium};try{localStorage.setItem("al1_"+id,JSON.stringify(o))}catch(e){}return o}).catch(()=>null)}
-function dzBest(info){const dt=x=>Date.parse(x.release_date||"2100-01-01"),ok=x=>!cvComp.test(x.title||""),by=f=>info.filter(f).sort((a,b)=>dt(a)-dt(b))[0];
-let al=by(x=>x.record_type=="album"&&!cvDlx.test(x.title||"")&&ok(x))||by(x=>x.record_type=="album"&&ok(x)),k="album";
-if(!al){al=by(x=>x.record_type=="single"||x.record_type=="ep");k="single"}
+function dzAlbum(id){if(alMem[id])return alMem[id];let c=null;try{c=JSON.parse(localStorage.getItem("al2_"+id)||"null")}catch(e){}if(c)return alMem[id]=Promise.resolve(c);return alMem[id]=dzCall("https://api.deezer.com/album/"+id).then(a=>{if(!a||a.error)return null;const o={artist:a.artist&&a.artist.name,record_type:a.record_type,title:a.title,release_date:a.release_date,cover_big:a.cover_big,cover_xl:a.cover_xl,cover_medium:a.cover_medium};try{localStorage.setItem("al2_"+id,JSON.stringify(o))}catch(e){}return o}).catch(()=>null)}
+function dzBest(info){const dt=x=>Date.parse(x.release_date||"2100-01-01"),ok=x=>!cvComp.test(x.title||""),by=f=>info.filter(f).sort((a,b)=>dt(a)-dt(b))[0],alb=x=>x.record_type=="album",sgl=x=>x.record_type=="single"||x.record_type=="ep";
+let al=by(x=>alb(x)&&!cvDlx.test(x.title||"")&&ok(x))||by(x=>alb(x)&&ok(x)),k="album";
+if(!al){al=by(x=>sgl(x)&&ok(x));k="single"}
+if(!al){al=by(x=>alb(x)||sgl(x));k="album"}
 return al?{u:al.cover_big||al.cover_xl||al.cover_medium,k}:null}
 const nmA=t=>String(t||"").toLowerCase().normalize("NFKD").replace(/\p{M}/gu,"").replace(/^the /,"").replace(/[^\p{L}\p{N}]/gu,"");
 const nmT=t=>cvN(String(t||"")).normalize("NFKD").replace(/\p{M}/gu,"").replace(/^the/,"");
@@ -755,8 +766,9 @@ async function dzCover(a){const artist=a[4],title=a[0],hit=d=>((d&&d.data)||[]).
 let c=hit(await dzCall("https://api.deezer.com/search?q="+encodeURIComponent('artist:"'+artist+'" track:"'+title+'"')+"&limit=50"));
 if(!c.length)c=hit(await dzCall("https://api.deezer.com/search?q="+encodeURIComponent(artist+" "+title)+"&limit=50"));
 if(!c.length)return null;
-const ids=[...new Set(c.map(x=>x.album.id))].slice(0,5),info=(await Promise.all(ids.map(dzAlbum))).filter(Boolean),al=c[0].album;
-return dzBest(info)||{u:al.cover_xl||al.cover_big||al.cover_medium,k:"single"}}
+const ids=[...new Set(c.map(x=>x.album.id))].slice(0,15);
+for(let n=0;n<ids.length;n+=5){const info=(await Promise.all(ids.slice(n,n+5).map(dzAlbum))).filter(x=>x&&nmA(x.artist)===nmA(artist)),r=dzBest(info);if(r)return r}
+return null}
 /* ---- originals only: songs where the artist is not named first are no longer pulled ---- */
 let CHK={};try{CHK=JSON.parse(localStorage.getItem("orig1")||"{}")}catch(e){}
 const ck=a=>a[4]+"|"+a[0];
@@ -769,15 +781,20 @@ catch(e){if(++fail>=5)break}
 if(++n%20==0){saveChk();applyOrig()}await new Promise(r=>setTimeout(r,400))}saveChk();applyOrig()}
 const covMem={};let covMan={};
 const manP=fetch("covers/manifest.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{covMan=m});
-function covKey(i){return "cv7_"+i}
-function fetchCover(i){return manP.then(()=>{if(covMan[i])return "covers/"+i+".jpg";let c=null;try{c=JSON.parse(localStorage.getItem(covKey(i))||"null")}catch(e){}
-if(c&&c.u&&(c.k=="album"||(c.k=="single"&&Date.now()-(c.t||0)<6048e5)))return c.u;
-if(covMem[i])return covMem[i];return covMem[i]=dzCover(A[i]).then(r=>{if(!r||!r.u)return "none";try{localStorage.setItem(covKey(i),JSON.stringify({u:r.u,k:r.k,t:Date.now()}))}catch(e){}return r.u}).catch(()=>"none")})}
-function applyCovers(){[...document.querySelectorAll(".cov[data-i]:not([data-d])")].reverse().forEach(el=>{el.dataset.d="1";const i=el.dataset.i;fetchCover(i).then(u=>{const sp=el.querySelector("span");if(u&&u!="none"){const px=el.closest(".th,.qslot")?250:el.closest(".card.mini")?500:1000,im=new Image();let url=u.replace(/\/\d+x\d+-\d{6}-\d+-/,"/"+px+"x"+px+"-000000-100-");im.onload=()=>{el.style.background="url("+url+") center/cover";if(sp)sp.style.display="none";el.removeAttribute("data-ld");const cd=el.closest(".card");if(cd)cd.classList.add("hc")};im.onerror=()=>{if(url!=u){url=u;im.src=u;return}try{localStorage.removeItem(covKey(i))}catch(e){}delete covMem[i];if(sp&&el.hasAttribute("data-ld"))sp.textContent="No cover"};im.src=url}else if(sp&&el.hasAttribute("data-ld"))sp.textContent="No cover"})})}
+function covKey(i){return "cv8_"+i}
+function lookupCover(i){return covMem[i]||(covMem[i]=dzCover(A[i]).then(r=>{if(!r||!r.u){delete covMem[i];return "none"}try{localStorage.setItem(covKey(i),JSON.stringify({u:r.u,k:r.k,t:Date.now()}))}catch(e){}return r.u}).catch(()=>{delete covMem[i];return "none"}))}
+function fetchCover(i){if(covMan[i])return Promise.resolve("covers/"+i+".jpg");let c=null;try{c=JSON.parse(localStorage.getItem(covKey(i))||"null")}catch(e){}
+if(c&&c.u){if(c.k!="album"&&Date.now()-(c.t||0)>=6048e5)setTimeout(()=>lookupCover(i),8000);return Promise.resolve(c.u)}
+return manP.then(()=>covMan[i]?"covers/"+i+".jpg":lookupCover(i))}
+const sizeUrl=(u,px)=>u.replace(/\/\d+x\d+-\d{6}-\d+-/,"/"+px+"x"+px+"-000000-80-");
+function preloadCovers(){const ids=A.map((_,i)=>i).filter(i=>owns(i)).slice(0,60);ids.forEach(i=>fetchCover(i).then(u=>{if(u&&u!="none")new Image().src=sizeUrl(u,350)}))}
+const covIO=window.IntersectionObserver?new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).reverse().forEach(e=>{covIO.unobserve(e.target);loadCov(e.target)}),{rootMargin:"300px"}):null;
+function applyCovers(){[...document.querySelectorAll(".cov[data-i]:not([data-d])")].reverse().forEach(el=>{el.dataset.d="1";covIO?covIO.observe(el):loadCov(el)})}
+function loadCov(el){const i=el.dataset.i;fetchCover(i).then(u=>{const sp=el.querySelector("span");if(u&&u!="none"){const px=el.closest(".th,.qslot")?250:el.closest(".card.mini")?350:600,im=new Image();let url=sizeUrl(u,px);im.onload=()=>{el.style.background="url("+url+") center/cover";if(sp)sp.style.display="none";el.removeAttribute("data-ld");const cd=el.closest(".card");if(cd)cd.classList.add("hc")};im.onerror=()=>{if(url!=u){url=u;im.src=u;return}try{localStorage.removeItem(covKey(i))}catch(e){}delete covMem[i];if(sp&&el.hasAttribute("data-ld"))sp.textContent="No cover"};im.src=url}else if(sp&&el.hasAttribute("data-ld"))sp.textContent="No cover"})}
 const apMem={};
 function dzArtistPic(name){let c=null;try{c=localStorage.getItem("ap1_"+name)}catch(e){}if(c)return Promise.resolve(c);if(apMem[name])return apMem[name];return apMem[name]=dzCall("https://api.deezer.com/search/artist?q="+encodeURIComponent(name)+"&limit=5").then(d=>{const l=(d&&d.data)||[],m=l.find(x=>(x.name||"").toLowerCase()==name.toLowerCase())||l[0],u=m?(m.picture_medium||m.picture_big||"none"):"none";try{localStorage.setItem("ap1_"+name,u)}catch(e){}return u}).catch(()=>"none")}
 function applyArtistPics(){document.querySelectorAll(".qav[data-ar]:not([data-d])").forEach(el=>{el.dataset.d="1";dzArtistPic(el.dataset.ar).then(u=>{if(u&&u!="none"){const im=new Image();im.onload=()=>{el.style.background="url("+u+") center/cover";el.textContent=""};im.src=u}})})}
 let covT;new MutationObserver(()=>{clearTimeout(covT);covT=setTimeout(()=>{applyCovers();applyArtistPics()},30)}).observe(document.body,{childList:true,subtree:true});
 applyCovers();applyArtistPics();
-applyOrig();setTimeout(checkOrig,4000);
+applyOrig();setTimeout(preloadCovers,300);setTimeout(checkOrig,30000);
 </script></body></html>
