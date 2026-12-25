@@ -417,9 +417,8 @@ body .bundle::before,body .bundle::after{display:none}
 .sheet.ep.xn .xb{animation:xhide .01s 1.9s forwards}
 .sheet.ep.xn>div::before{opacity:0;animation:ring 1s 1.9s ease-out both}
 /* ---- Home: fit on screen, no scrolling ---- */
-body.home{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-body.home .top{flex:none}
-body.home .wrap{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+body.home{overflow:hidden}
+body.home .wrap{overflow:hidden;display:flex;flex-direction:column}
 body.home .hstats{flex:1;min-height:0;margin-top:10px}
 </style></head><body>
 <script>window.COVERS_ON=true</script>
@@ -515,7 +514,7 @@ function render(){clean();const P=S.prof;
  if(tab=="se"){h=sePage()}
  if(tab=="ar"){h=arPage()}
  paint($("main"),tc(h));fitHome()}
-function fitHome(){const m=$("main");document.body.classList.toggle("home",tab=="h");if(tab!="h"){m.style.paddingBottom="";return}requestAnimationFrame(()=>{const nv=$("nav"),nh=nv?nv.offsetHeight:0;m.style.paddingBottom=(nh+10)+"px"})}
+function fitHome(){const m=$("main");document.body.classList.toggle("home",tab=="h");if(tab!="h"){m.style.height="";m.style.overflowY="";return}requestAnimationFrame(()=>{const top=document.querySelector(".top"),nv=$("nav"),th=top?top.offsetHeight:0,nh=nv?nv.offsetHeight:0,av=window.innerHeight-th-nh;m.style.height=Math.max(av,0)+"px";m.style.overflowY="hidden"})}
 window.addEventListener("resize",()=>{if(tab=="h")fitHome()})
 let lastH="";
 function paint(m,h){if(window.tick){if(h===lastH)return;const mk=x=>{const t=document.createElement("template");t.innerHTML=x;return t.content},txt=r=>{const w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);return l},els=r=>[...r.querySelectorAll("*")].map(e=>e.outerHTML.split(">")[0]).join(),a=mk(lastH),b=mk(h),x=txt(a),y=txt(b),z=txt(m);if(x.length==y.length&&y.length==z.length&&els(a)==els(b)){y.forEach((n,i)=>{if(n.data!==x[i].data)z[i].data=n.data});lastH=h;return}}lastH=h;m.innerHTML=h}
