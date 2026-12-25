@@ -416,10 +416,6 @@ body .bundle::before,body .bundle::after{display:none}
 .sheet.ep.xn .card.excl{animation:xshake2 1.9s linear,reveal .5s 1.9s ease-out,spin 6s linear infinite}
 .sheet.ep.xn .xb{animation:xhide .01s 1.9s forwards}
 .sheet.ep.xn>div::before{opacity:0;animation:ring 1s 1.9s ease-out both}
-/* ---- Home: fit on screen, no scrolling ---- */
-body.home{overflow:hidden}
-body.home .wrap{overflow:hidden;display:flex;flex-direction:column}
-body.home .hstats{flex:1;min-height:0;margin-top:10px}
 </style></head><body>
 <script>window.COVERS_ON=true</script>
 <div id="gate" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% -10%,#43257a 0,#1a0f2e 42%,#0d0716 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff"><div style="font-size:36px;font-weight:900;letter-spacing:1px">JAM<span style="color:#a855f7">BOX</span></div><input id="gu" placeholder="Username" maxlength="20" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><input id="gp" type="password" placeholder="Password" autocomplete="off" style="width:100%;max-width:300px;padding:14px;border-radius:14px;border:0;background:#1e1e1e;color:#fff;font-size:16px;text-align:center"><button id="gb" style="width:100%;max-width:300px;padding:14px;border-radius:30px;border:0;background:#1ed760;color:#000;font-size:17px;font-weight:800">Enter</button><div id="ge" style="color:#f66;min-height:18px"></div></div>
@@ -504,7 +500,7 @@ function render(){clean();const P=S.prof;
  setCoins();$("lvl").textContent="Lv. "+lvl();
  $("nav").innerHTML=[["h","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:middle'><path d='M3.5 10.5L12 3.5l8.5 7V21h-17zM9 21v-5a3 3 0 0 1 6 0v5'/></svg>","Home"],["s","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' style='vertical-align:middle'><circle cx='12' cy='12' r='9.5'/><circle cx='12' cy='12' r='2.5'/><path d='M5.5 11a6.5 6.5 0 0 1 5.5-5.5M18.5 13a6.5 6.5 0 0 1-5.5 5.5'/></svg>","Collection"],["q","<svg viewBox='0 0 24 24' width='1em' height='1em' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' style='vertical-align:middle'><rect x='4' y='4' width='16' height='17' rx='2'/><path d='M9 2.5h6v3H9zM8 11l1.5 1.5L12 10M8 16.5L9.5 18l2.5-2.5M14.5 11.5H16M14.5 17H16'/></svg>","Quests"],["p",navAv(),"Profile"]].map(t=>`<button class="${tab==t[0]?"on":""}" onclick="tab='${t[0]}';render()"><span>${t[1]}</span>${t[2]}</button>`).join("");
  let h="";
- if(tab=="h"){h=`<div class="sec"><div class="sh">Genre Boxes <button aria-label="Odds anzeigen" onclick="showOdds()" style="width:22px;height:22px;padding:0;margin-left:6px;vertical-align:middle;border-radius:50%;border:1.5px solid #fff;background:none;color:#fff;font:600 13px system-ui">i</button></div><div class="gl">${G.map(g=>`<button class="box ${fr(g)?"":"free"}" style="--c:${GC[g]}" onclick="openBox('${g}')">${g}<small>${lb(g)}</small></button>`).join("")}<div style="grid-column:1/-1;height:1px;margin:4px 6px;background:#ffffff2e"></div>${["1990s","2000s","2010s","2020s"].map(y=>`<button class="box ${fr(y)?"":"free"}" style="--c:#a855f7" onclick="openBox('${y}')">${y}<small>${lb(y)}</small></button>`).join("")}</div><button class="bundle" onclick="buyBundle()"><div><div class="bt">Bundle</div><div class="bs">1 song from each genre box</div></div><small>🪙 500</small></button></div><div class="sec hstats"></div>`}
+ if(tab=="h"){h=`<div class="sec"><div class="sh">Genre Boxes <button aria-label="Odds anzeigen" onclick="showOdds()" style="width:22px;height:22px;padding:0;margin-left:6px;vertical-align:middle;border-radius:50%;border:1.5px solid #fff;background:none;color:#fff;font:600 13px system-ui">i</button></div><div class="gl">${G.map(g=>`<button class="box ${fr(g)?"":"free"}" style="--c:${GC[g]}" onclick="openBox('${g}')">${g}<small>${lb(g)}</small></button>`).join("")}<div style="grid-column:1/-1;height:1px;margin:4px 6px;background:#ffffff2e"></div>${["1990s","2000s","2010s","2020s"].map(y=>`<button class="box ${fr(y)?"":"free"}" style="--c:#a855f7" onclick="openBox('${y}')">${y}<small>${lb(y)}</small></button>`).join("")}</div><button class="bundle" onclick="buyBundle()"><div><div class="bt">Bundle</div><div class="bs">1 song from each genre box</div></div><small>🪙 500</small></button></div>`}
  if(tab=="s"){const ids=A.map((_,i)=>i).filter(i=>(S.b[i]||0)+(S.e[i]||0)+(S.t[i]||0)+(S.x[i]||0)>0);h=collBar()+(ids.length?`<div class="grid">${collItems(ids)}</div>`:`<p style="color:var(--mu)">Nothing collected yet. Open a box in the Home tab.</p>`)}
  if(tab=="q"){h=qtab3();if(false)h=`<p style="color:var(--mu)">Pick an artist, choose 5 Base songs to merge, and with 20% luck you get an Epic song of that artist.</p><h3>Genre</h3>`+G.map(g=>{const v=idsOf(g).reduce((s,i)=>s+(S.b[i]||0),0);return `<div class="q"><b>Merge 5 ${g} Songs</b><div class="bar"><i style="width:${Math.min(v,5)*20}%"></i></div>${Math.min(v,5)}/5 · 20% Epic<button class="btn s" onclick="qopen('${g}')" ${v>=5?"":"disabled"}>Choose artist & songs</button></div>`}).join("")+``+A.map((a,i)=>i).filter(i=>false).map(i=>{const v=S.b[i];return `<div class="q"><b>Merge 5 ${A[i][0]} Songs</b><div class="bar"><i style="width:${Math.min(v,5)*20}%"></i></div>${Math.min(v,5)}/5 · 35% Epic<button class="btn s" onclick="mq('a',${i})" ${v>=5?"":"disabled"}>Merge</button></div>`}).join("")+``}
  if(tab=="p"){h=ptab()}
@@ -513,9 +509,7 @@ function render(){clean();const P=S.prof;
  if(tab=="sc"){h=scPage()}
  if(tab=="se"){h=sePage()}
  if(tab=="ar"){h=arPage()}
- paint($("main"),tc(h));fitHome()}
-function fitHome(){const m=$("main");document.body.classList.toggle("home",tab=="h");if(tab!="h"){m.style.height="";m.style.overflowY="";return}requestAnimationFrame(()=>{const top=document.querySelector(".top"),nv=$("nav"),th=top?top.offsetHeight:0,nh=nv?nv.offsetHeight:0,av=window.innerHeight-th-nh;m.style.height=Math.max(av,0)+"px";m.style.overflowY="hidden"})}
-window.addEventListener("resize",()=>{if(tab=="h")fitHome()})
+ paint($("main"),tc(h))}
 let lastH="";
 function paint(m,h){if(window.tick){if(h===lastH)return;const mk=x=>{const t=document.createElement("template");t.innerHTML=x;return t.content},txt=r=>{const w=document.createTreeWalker(r,4),l=[];while(w.nextNode())l.push(w.currentNode);return l},els=r=>[...r.querySelectorAll("*")].map(e=>e.outerHTML.split(">")[0]).join(),a=mk(lastH),b=mk(h),x=txt(a),y=txt(b),z=txt(m);if(x.length==y.length&&y.length==z.length&&els(a)==els(b)){y.forEach((n,i)=>{if(n.data!==x[i].data)z[i].data=n.data});lastH=h;return}}lastH=h;m.innerHTML=h}
 let rs=0;function confirm_(){if(rs++){try{localStorage.removeItem("sc2")}catch(e){}S=D();rs=0;return true}toast("Tap again to delete");return false}
@@ -695,7 +689,7 @@ return h+apSec()+`<div class="sec" style="margin-top:20px"><div style="display:f
 try{const u=localStorage.getItem("jb_user");if(u&&S.prof.uname!==u){S.prof.name=u;S.prof.uname=u;save()}}catch(e){}
 loadProf();
 /* ---- Admin panel (tap the logo 5x) ---- */
-const ADMH="6782043614026361";
+const ADMH="1744355103421074";
 const h53=str=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0)};
 let AD={q:"",ok:false,tap:0,t:0};
 function adminTap(){const n=Date.now();if(n-AD.t>1500)AD.tap=0;AD.t=n;if(++AD.tap>=5){AD.tap=0;AD.ok?adm():admLogin()}}
